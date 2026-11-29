@@ -17,3 +17,14 @@ def expected_rolls(rolls, request: Contract):
         and request.tick_from <= row["cut_tick"] <= request.tick_through
     ]
     return sorted(candidates)[:request.take]
+
+
+def expected_from_rows(rows, contract):
+    """独立于数据库的参考排序：仅按分切序位、卷号，用于校验取数顺序。"""
+    candidates = [
+        (row["cut_tick"], row["roll_id"], row["width_mm"])
+        for row in rows
+        if row["machine"] == contract["machine"] and row["grade"] == contract["grade"]
+        and contract["tick_from"] <= row["cut_tick"] <= contract["tick_through"]
+    ]
+    return sorted(candidates)[:contract["take"]]
